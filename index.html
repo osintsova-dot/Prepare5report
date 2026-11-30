@@ -832,6 +832,27 @@ function cpYearReport(name){
 }
 
 init();
+
+/* 30.11.2026 — «нет свободной строки»: строки заняты другой группой → очистить и подтянуть заново */
+(function(){
+  var pristine=null;
+  function snap(){ try{ pristine=JSON.stringify(PS); }catch(e){} }
+  if(document.readyState==='complete') setTimeout(snap,0); else window.addEventListener('load',function(){ setTimeout(snap,0); });
+  window.crmClearRows=function(){
+    try{ if(pristine) PS=JSON.parse(pristine); }catch(e){}
+    buildPupilRows();
+    var o=document.getElementById('groupOutput'); if(o) o.innerHTML='';
+    crmPull();
+  };
+  var mo=new MutationObserver(function(){
+    var m=document.getElementById('crmMsg'); if(!m||m.querySelector('#crmClearBtn')||m.innerHTML.indexOf('нет свободной строки')<0) return;
+    var d=document.createElement('div'); d.style.cssText='margin-top:10px;padding:10px 12px;border-radius:10px;background:#FFF6D6;color:#5A4300;font-size:14px;line-height:1.4';
+    d.innerHTML='Не все поместились: часть строк занята учениками другой группы. <b>Если отчёт той группы ещё не отправлен, сначала закончите его.</b><br><button id="crmClearBtn" type="button" style="margin-top:8px;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#6C3FC5;color:#fff;font-weight:700;font-size:14px;cursor:pointer">Очистить строки и подтянуть эту группу</button>';
+    m.appendChild(d); d.querySelector('button').onclick=function(){ window.crmClearRows(); };
+  });
+  function watch(){ var m=document.getElementById('crmMsg'); if(m) mo.observe(m,{childList:true,subtree:true,characterData:true}); }
+  if(document.getElementById('crmMsg')) watch(); else document.addEventListener('DOMContentLoaded',watch);
+})();
 </script>
 <!-- Отправка отчётов родителям через школу: сводка уходит администраторам, родителям — после их «да» -->
 <style>
